@@ -171,7 +171,7 @@ obs = calc.run(mcsteps,sample_frequency, # Run sampling steps
 ```
 Upon completion of the run, `obs` is a list containing the averages of `myobserver.logfunc()`.
 
-We put this all together to calculate the temperature dependence of the energy and absolute magnetization of the Ising model by starting from high temperature and working downwards.
+We put this all together to calculate the temperature dependence of the energy and absolute magnetization of the Ising model. To avoid getting stuck in local minima, we start from high temperature and work downwards.
 ```python
 if __name__ == "__main__":
     J = -1.0
