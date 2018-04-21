@@ -160,3 +160,40 @@ obs = calc.run(mcsteps,sample_frequency, # Run sampling steps
                        print_frequency,myobserver)
 ```
 Upon completion of the run, `obs` is a list containing the averages of `myobserver.logfunc()`.
+
+We put this all together to calculate the temperature dependence of the energy and absolute magnetization of the Ising model by starting from high temperature and working downwards.
+```python
+if __name__ == "__main__":
+    J = -1.0
+    kT = abs(J) * 5.0
+    size = 10
+    nspin = size*size
+    nstep_param = 16
+    eqsteps = 2**nstep_param*10 #equilibration steps
+    mcsteps = 2**nstep_param*40 #measurement steps
+    sample_frequency = 1 #we sample every step
+    print_frequency = 100000000 #the frequency for printing observer.logfunc() to obs.dat
+
+    binlevel = int(np.log2(mcsteps//30))
+    config = ising2D_config(size,size)
+    config.prepare_random()
+    model = ising2D(J)
+    binning_fileE = open("binningE.dat", "w")
+    binning_fileM = open("binningM.dat","w")
+    for kT in np.linspace(5.0, 0.01, 10):
+        kT = abs(J)*kT
+        calc = CanonicalMonteCarlo(model, kT, config)
+        calc.run(eqsteps) # run equilibration steps
+
+        myobserver = observer() # provide a new observer instance
+        obs = calc.run(mcsteps,sample_frequency, # Run sampling steps
+                       print_frequency,myobserver)
+
+        # binning analysis for putting error bars on data
+        error_estimateE = binning(np.asarray(myobserver.energy_obs)/nspin,binlevel)
+        error_estimateM = binning(np.asarray(myobserver.magnet_obs)/nspin,binlevel)
+        binning_fileE.write("\n".join([str(x) for x in error_estimateE])+"\n\n\n")
+        binning_fileM.write("\n".join([str(x) for x in error_estimateM])+"\n\n\n")
+        print(kT,"\t", "\t".join([str(x/nspin) for x in obs]), np.max(error_estimateE), np.max(error_estimateM))
+        sys.stdout.flush()
+```
