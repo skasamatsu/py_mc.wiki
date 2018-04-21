@@ -15,7 +15,8 @@ $ export PYTHONPATH=$PWD/py_mc/py_mc:$PYTHONPATH
 ```
 
 ## Getting started with Metropolis Monte Carlo Simulation of the 2D Ising model
-An example run for the 2D Ising model is given in examples/ising2D.py. It can be run as
+### Running the example
+An example run for the 10 by 10 2D Ising model is given in examples/ising2D.py. It can be run as
 ```sh
 $ python3 ising2D.py 2>&1 | tee output.log
 ```
@@ -32,9 +33,12 @@ It should take about 10 minutes to run on a modern PC (it's python, and I haven'
 0.564444444444   -1.99999490356 0.999998725891 5.09643554688e-06 1.27410888672e-06
 0.01     -2.0   1.0 0.0 0.0
 ```
-where the each column from left to right is the temperature, expectation value of the energy, expectation value of the absolute magnetization, the error for the energy, and the error for the absolute magnetization. The errors are estimated using binning analysis ([V. Ambegaokar M. Troyer, Amer. J. Phys. 78, 150 (2010)](https://dx.doi.org/10.1119/1.3247985)).
+where each column from left to right gives the temperature, expectation value of the energy, expectation value of the absolute magnetization, the error for the energy, and the error for the absolute magnetization. The errors are estimated using binning analysis ([V. Ambegaokar and M. Troyer, Amer. J. Phys. 78, 150 (2010)](https://dx.doi.org/10.1119/1.3247985)). It took about 3,000,000 single-spin-flip trial steps to converge the binning analysis near the critical point.
 
-To set up a Monte Carlo simulation run using py_mc, the user has to define 3 classes: _model_, _configuration_, and _observer_. Configurations for the 2D Ising model can be defined using the number of spins in _x_ and _y_ directions, and a 2D numpy array of shape (_x_,_y_). Let's also supply a `prepare_random` method to prepare an initial configuration randomly.
+### How to set up your Monte Carlo simulation
+Let's now look inside `ising2D.py`. To perform a Metropolis Monte Carlo simulation using py_mc, the user has to define 3 classes that we will call _configuration_, _model_, and _observer_. 
+
+Configurations for the 2D Ising model can be defined using the number of spins in _x_ and _y_ directions, and a 2D numpy array of shape (_x_,_y_), so we define a _configuration_ class called _ising2D_config_ containing the necessary information. Let's also supply a `prepare_random` method to prepare an initial configuration randomly, as well as a __str__ method for printing out the current configuration to the terminal.
 ```python
 class ising2D_config:
     '''This class defines the 2D Ising model configuration'''
@@ -63,38 +67,58 @@ class ising2D_config:
             s += "\n"
         return s
 ```
-
-The _model_ class defines the calculation model and has to have three methods: 
+Next, we define a _model_ class that has to have at least these three methods: 
 * `energy(self, configuration)`-- calculate the energy from the _configuration_
 * `trialstep(self, configuration, energy)` -- define how to perform a Metropolis trial step, and return the configuration change _dconfig_ to be used by `newconfig()`, as well as the energy change _dE_ which will be used to determine if the trial step is accepted or not.
 * `newconfig(self, configuration, dconfig)` -- define how to construct the new _configuration_ from _dconfig_ after the trial step is accepted
 
+Since it would be nice if we could easily switch from a ferromagnetic to an antiferromagnetic Ising model, we define this class with a _J_ attribute and assign its value upon initialization.
 ```python
-class ising2D_config:
-    '''This class defines the 2D Ising model configuration'''
+class ising2D(model):
+    '''This class defines the 2D ising model'''
 
-    def __init__(self, lenX, lenY):
-        self.lenX = lenX
-        self.lenY = lenY
-        self.config = np.empty([lenX, lenY])
+    model_name = "ising2D"
 
-    def prepare_random(self):
-        for i in range(self.lenX):
-            for j in range(self.lenY):
-                if rand.random() >= 0.5:
-                    self.config[i,j] = 1
-                else:
-                    self.config[i,j] = -1
+    def __init__(self, J):
+        self.J = J
 
-    def __str__(self):
-        s = ""
-        for i in range(self.lenX):
-            for j in range(self.lenY):
-                if self.config[i,j] < 0:
-                    s += "-"
-                else:
-                    s += "+"
-            s += "\n"
-        return s
+    def energy(self,ising2D_config):
+        ''' Calculate total energy of the 2D Ising model'''
+        e = 0.0
+        config = ising2D_config.config # config should be 2D numpy array
+        for i in range(ising2D_config.lenX):
+            for j in range(ising2D_config.lenY):
+                e += self.J*config[i,j]*(config[i-1,j] + config[i,j-1])
+        return e
+
+    def magnetization(self,ising2D_config):
+        '''Calculate magnetization'''
+        return ising2D_config.config.sum()
+
+    def trialstep(self, ising2D_config, energy):
+        # energy is just a placeholder and isn't used
+        # here
+        # choose x,y randomly
+        x = rand.randrange(ising2D_config.lenX)
+        y = rand.randrange(ising2D_config.lenY)
+        # Position of flipped spin to be used by newconfig():
+        dconfig = [x,y]
+        config = ising2D_config.config
+
+        # Calculate energy change if spin flips at x,y
+        x1 = x + 1
+        if x == ising2D_config.lenX - 1:
+            x1 = 0
+        y1 = y + 1
+        if y == ising2D_config.lenY - 1:
+            y1 = 0
+        dE = -2.0*self.J*config[x,y]*(config[x-1,y] + config[x1, y] + config[x, y-1] + config[x, y1])
+        #print dconfig, dE
+        return dconfig, dE
+
+    def newconfig(self, ising2D_config, dconfig):
+        '''Construct the new configuration after the trial step is accepted'''
+        ising2D_config.config[dconfig[0],dconfig[1]] *= -1
+        return ising2D_config
 ```
 
