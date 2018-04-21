@@ -15,11 +15,11 @@ $ export PYTHONPATH=$PWD/py_mc/py_mc:$PYTHONPATH
 ```
 
 ## Getting started with Metropolis Monte Carlo Simulation of the 2D Ising model
-An example run for the 2D Ising model is given in examples/ising2D.py. (Hopefully it is self-explanatory after reading the following description of the basic setup.) It can be run as
+An example run for the 2D Ising model is given in examples/ising2D.py. It can be run as
 ```sh
 $ python3 ising2D.py 2>&1 | tee output.log
 ```
-and the result should be similar to
+It should take about 10 minutes to run on a modern PC (it's python, and I haven't seriously optimized the code performance, so it's not very fast, and is not meant to be fast). The result should be similar to
 ```
 5.0      -0.427619842529        0.135195785522 0.00109036828326 0.000828391531239
 4.44555555556    -0.491054428101        0.149993461609 0.00123795338643 0.00114681439385
@@ -32,7 +32,7 @@ and the result should be similar to
 0.564444444444   -1.99999490356 0.999998725891 5.09643554688e-06 1.27410888672e-06
 0.01     -2.0   1.0 0.0 0.0
 ```
-where the each column from left to right is the temperature, expectation value of the energy, expectation value of the absolute magnetization, the error for the energy, and the error for the absolute magnetization. The errors are estimating using the binning analysis ([V. Ambegaokar M. Troyer, Amer. J. Phys. 78, 150 (2010)](https://dx.doi.org/10.1119/1.3247985))
+where the each column from left to right is the temperature, expectation value of the energy, expectation value of the absolute magnetization, the error for the energy, and the error for the absolute magnetization. The errors are estimated using binning analysis ([V. Ambegaokar M. Troyer, Amer. J. Phys. 78, 150 (2010)](https://dx.doi.org/10.1119/1.3247985)).
 
 To set up a Monte Carlo simulation run using py_mc, the user has to define 3 classes: _model_, _configuration_, and _observer_. Configurations for the 2D Ising model can be defined using the number of spins in _x_ and _y_ directions, and a 2D numpy array of shape (_x_,_y_). Let's also supply a `prepare_random` method to prepare an initial configuration randomly.
 ```python
