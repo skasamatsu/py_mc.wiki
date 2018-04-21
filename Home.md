@@ -19,11 +19,11 @@ $ export PYTHONPATH=$PWD/py_mc/py_mc:$PYTHONPATH
 
 ## Getting started with Metropolis Monte Carlo Simulation of the 2D Ising model
 ### Running the example
-An example run for the 10 by 10 2D Ising model is given in examples/ising2D.py. It can be run as
+An example for the 10 by 10 2D Ising model can be found at examples/ising2D.py. It can be run as
 ```sh
 $ python3 ising2D.py 2>&1 | tee output.log
 ```
-It should take about 10 minutes to run on a modern PC (it's python, and I haven't seriously optimized the code performance, so it's not very fast, and is not meant to be fast). The result should be similar to
+It should take about 10 minutes to run on a modern PC (it's python, and I haven't seriously optimized the code, so it's not very fast, and is not meant to be fast). The result should be similar to
 ```
 5.0      -0.427619842529        0.135195785522 0.00109036828326 0.000828391531239
 4.44555555556    -0.491054428101        0.149993461609 0.00123795338643 0.00114681439385
@@ -39,7 +39,7 @@ It should take about 10 minutes to run on a modern PC (it's python, and I haven'
 where each column from left to right gives the temperature, expectation value of the energy, expectation value of the absolute magnetization, the error for the energy, and the error for the absolute magnetization. The errors are estimated using binning analysis ([V. Ambegaokar and M. Troyer, Amer. J. Phys. 78, 150 (2010)](https://dx.doi.org/10.1119/1.3247985)). It took about 3,000,000 single-spin-flip trial steps to converge the binning analysis near the critical point.
 
 ### How to set up your Monte Carlo simulation
-Let's now look inside `ising2D.py`. Near the top, we import some generic packages, as well as packages from py_mc distributed here.
+Let's now look inside `ising2D.py`. Near the top, we import some standard packages, as well as parts of the py_mc package distributed here.
 ```python
 import numpy as np
 import random as rand
