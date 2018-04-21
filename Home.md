@@ -1,7 +1,9 @@
 Welcome to the py_mc wiki!
 
+__Under construction!!!__
+
 ## What this code is for
-Under construction.
+
 
 ## Prerequisites
 * python3
@@ -37,9 +39,17 @@ It should take about 10 minutes to run on a modern PC (it's python, and I haven'
 where each column from left to right gives the temperature, expectation value of the energy, expectation value of the absolute magnetization, the error for the energy, and the error for the absolute magnetization. The errors are estimated using binning analysis ([V. Ambegaokar and M. Troyer, Amer. J. Phys. 78, 150 (2010)](https://dx.doi.org/10.1119/1.3247985)). It took about 3,000,000 single-spin-flip trial steps to converge the binning analysis near the critical point.
 
 ### How to set up your Monte Carlo simulation
-Let's now look inside `ising2D.py`. To perform a Metropolis Monte Carlo simulation using py_mc, the user has to define 3 classes that we will call _configuration_, _model_, and _observer_. 
+Let's now look inside `ising2D.py`. Near the top, we import some generic packages, as well as packages from py_mc distributed here.
+```python
+import numpy as np
+import random as rand
+import sys
+from py_mc.mc import model, CanonicalMonteCarlo, binning, observer_base
+```
 
-Configurations for the 2D Ising model can be defined using the number of spins in _x_ and _y_ directions, and a 2D numpy array of shape (_x_,_y_), so we define a _configuration_ class called `ising2D_config` that can be initialized using (_x_, _y_). Let's also supply a `prepare_random` method to prepare an initial configuration randomly, as well as a `__str__` method for printing out the current configuration to the terminal.
+Now, to perform a Metropolis Monte Carlo simulation using py_mc, the user has to define 3 classes that we will call _configuration_, _model_, and _observer_. 
+
+Configurations for the 2D Ising model can be defined using the number of spins in _x_ and _y_ directions, and a 2D numpy array of shape (_x_,_y_). Thus, we define a _configuration_ class called `ising2D_config` that can be initialized using (_x_, _y_). Let's also supply a `prepare_random` method to prepare an initial configuration randomly, as well as a `__str__` method for printing out the current configuration to the terminal.
 ```python
 class ising2D_config:
     '''This class defines the 2D Ising model configuration'''
@@ -73,7 +83,7 @@ Next, we define a _model_ class that has to have at least these three methods:
 * `trialstep(self, configuration, energy)` -- define how to perform a Metropolis trial step, and return the configuration change _dconfig_ to be used by `newconfig()`, as well as the energy change _dE_ which will be used to determine if the trial step is accepted or not.
 * `newconfig(self, configuration, dconfig)` -- define how to construct the new _configuration_ from _dconfig_ after the trial step is accepted
 
-Since it would be nice if we could easily switch from a ferromagnetic to an antiferromagnetic Ising model, we define this class with a _J_ attribute and assign its value upon initialization. We also add a `magnetization()` method for calculating the total magnetization from a given `ising2D_config`.
+Since it would be nice if we could easily switch from a ferromagnetic to an antiferromagnetic Ising model, we assign its _J_ value upon initialization. We also add a `magnetization()` method for calculating the total magnetization from a given `ising2D_config`.
 ```python
 class ising2D(model):
     # It isn't really necessary to inherit "model" here
@@ -127,13 +137,13 @@ If you don't need to do any sampling during the Monte Carlo run, then you're now
 ```python
 config = ising2D_config(10,10)
 config.prepare_random()
-model = ising2D(J)
+model = ising2D(J=-1)
 calc = CanonicalMonteCarlo(model=model, kT=3.0, config=config)
 calc.run(100000)
 ```
 After this run, `config` should contain the spin configuration after 100,000 Metropolis trial steps at _T_ = 3.0/_J_.
 
-On the other hand, in order to sample physical properties, you have to define an observer class that defines the physical quantities to be measured during the simulation, and provide an instance as an argument to `calc.run()`
+On the other hand, in order to sample physical properties, you have to define an _observer_ class that defines the physical quantities to be measured during the simulation. Sampling is performed when you provide an _observer_ instance as an argument to `calc.run()`.
 
 ```python
 class observer(observer_base):
