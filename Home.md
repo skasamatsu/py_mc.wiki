@@ -7,6 +7,7 @@ Under construction.
 * python3
 * numpy
 * mpi4py (for parallel tempering)
+* Some working knowledge of python(3)
 
 ## Installation
 ```
@@ -38,7 +39,7 @@ where each column from left to right gives the temperature, expectation value of
 ### How to set up your Monte Carlo simulation
 Let's now look inside `ising2D.py`. To perform a Metropolis Monte Carlo simulation using py_mc, the user has to define 3 classes that we will call _configuration_, _model_, and _observer_. 
 
-Configurations for the 2D Ising model can be defined using the number of spins in _x_ and _y_ directions, and a 2D numpy array of shape (_x_,_y_), so we define a _configuration_ class called _ising2D_config_ containing the necessary information. Let's also supply a `prepare_random` method to prepare an initial configuration randomly, as well as a __str__ method for printing out the current configuration to the terminal.
+Configurations for the 2D Ising model can be defined using the number of spins in _x_ and _y_ directions, and a 2D numpy array of shape (_x_,_y_), so we define a _configuration_ class called `ising2D_config` that can be initialized using (_x_, _y_). Let's also supply a `prepare_random` method to prepare an initial configuration randomly, as well as a `__str__` method for printing out the current configuration to the terminal.
 ```python
 class ising2D_config:
     '''This class defines the 2D Ising model configuration'''
@@ -72,9 +73,10 @@ Next, we define a _model_ class that has to have at least these three methods:
 * `trialstep(self, configuration, energy)` -- define how to perform a Metropolis trial step, and return the configuration change _dconfig_ to be used by `newconfig()`, as well as the energy change _dE_ which will be used to determine if the trial step is accepted or not.
 * `newconfig(self, configuration, dconfig)` -- define how to construct the new _configuration_ from _dconfig_ after the trial step is accepted
 
-Since it would be nice if we could easily switch from a ferromagnetic to an antiferromagnetic Ising model, we define this class with a _J_ attribute and assign its value upon initialization.
+Since it would be nice if we could easily switch from a ferromagnetic to an antiferromagnetic Ising model, we define this class with a _J_ attribute and assign its value upon initialization. We also add a `magnetization()` method for calculating the total magnetization from a given `ising2D_config`.
 ```python
 class ising2D(model):
+    # It isn't really necessary to inherit "model" here
     '''This class defines the 2D ising model'''
 
     model_name = "ising2D"
@@ -121,4 +123,40 @@ class ising2D(model):
         ising2D_config.config[dconfig[0],dconfig[1]] *= -1
         return ising2D_config
 ```
+If you don't need to do any sampling during the Monte Carlo run, then you're now set to run the calculation. You have to create an instance of `ising_2D` and `ising_2D_config` and supply that to initialize the Monte Carlo calculator.
+```python
+config = ising2D_config(10,10)
+config.prepare_random()
+model = ising2D(J)
+calc = CanonicalMonteCarlo(model=model, kT=3.0, config=config)
+calc.run(100000)
+```
+After this run, `config` should contain the spin configuration after 100,000 Metropolis trial steps at _T_ = 3.0/_J_.
 
+On the other hand, in order to sample physical properties, you have to define an observer class that defines the physical quantities to be measured during the simulation, and provide an instance as an argument to `calc.run()`
+
+```python
+class observer(observer_base):
+    # Inheriting observer_base is necessary for correct operation
+    def __init__(self):
+        self.energy_obs = []
+        self.magnet_obs = []
+    def logfunc(self, calc_state):
+        energy = calc_state.energy
+        magnetization = calc_state.model.magnetization(calc_state.config)
+        absmag = abs(magnetization)
+        # Save observations at each step for binning analysis
+        self.energy_obs.append(energy)
+        self.magnet_obs.append(absmag)
+        return energy, absmag
+```
+```python
+sample_frequency = 1 #we sample every step
+#the frequency for printing observer.logfunc() to obs.dat; 
+# set to large value since printing is slow
+print_frequency = 100000000 
+myobserver = observer()
+obs = calc.run(mcsteps,sample_frequency, # Run sampling steps
+                       print_frequency,myobserver)
+```
+Upon completion of the run, `obs` is a list containing the averages of `myobserver.logfunc()`.
