@@ -133,7 +133,7 @@ class ising2D(model):
         ising2D_config.config[dconfig[0],dconfig[1]] *= -1
         return ising2D_config
 ```
-If you don't need to do any sampling during the Monte Carlo run, then you're now set to run the calculation. You have to create an instance of `ising_2D` and `ising_2D_config` and supply that to initialize the Monte Carlo calculator.
+If you don't need to do any sampling during the Monte Carlo run, then you're now set to run the calculation. You have to create an instance of `ising_2D` and `ising_2D_config` and use them to initialize the Monte Carlo calculator.
 ```python
 config = ising2D_config(10,10)
 config.prepare_random()
