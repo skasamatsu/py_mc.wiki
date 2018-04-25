@@ -124,7 +124,8 @@ class ising2D(model):
         y1 = y + 1
         if y == ising2D_config.lenY - 1:
             y1 = 0
-        dE = -2.0*self.J*config[x,y]*(config[x-1,y] + config[x1, y] + config[x, y-1] + config[x, y1])
+        dE = -2.0*self.J*config[x,y]*(config[x-1,y] + config[x1, y] ¥
+         + config[x, y-1] + config[x, y1])
         #print dconfig, dE
         return dconfig, dE
 
