@@ -1,1 +1,1 @@
-You can also perform replica exchange (a.k.a. parallel tempering) to speed up the sampling if you have many cpu cores available.
+You can also perform replica exchange (a.k.a. parallel tempering) to speed up the sampling if you have many cpu cores available. A parallel tempering example for the 2D Ising model can be found in examples/Ising2D_mpi.py
