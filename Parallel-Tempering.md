@@ -1,0 +1,1 @@
+You can also perform replica exchange (a.k.a. parallel tempering) to speed up the sampling if you have many cpu cores available.
