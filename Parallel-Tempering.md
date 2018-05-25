@@ -8,4 +8,12 @@ $ mpirun -np 24 python3 ising2D_mpi.py 24 1
 ```
 where the final two command line arguments correspond to the number of replicas and the number of additional processes to spawn for the calculation of each replica.  In this example, all of the calculation is performed by the initial processes (no separate processes are spawned), so the final argument is ignored. "mpirun" should be replaced by whatever command to be used in your system for running MPI applications (e.g., mpiexec, mpijob, etc.). 
 
-### Spinel cation sublattice degree of inversion using vasp-spawn functionality
+### Spinel degree of inversion example
+This example can be found in examples/dft_latgas_spinel/spinel_catmix.py. It may be run as 
+```
+$ mpijob -spawn -np 24 python3 spinel_catmix.py 12 24
+```
+where the -spawn option is necessary in some MPI implementations to allow for the use of MPI process spawning functionality which is used in this example.
+
+
+ It is recommended to start up the program with the number of processes equaling integer multiples of the number of cores per node. The number of replicas have to be the same or smaller than the number of initial processes.  For example, System B at ISSP has 24 cores per node, so when running with 12 replicas, it is recommended to start up with 24 processes (-np 24). In the above example, 12 processes out of the 24 initial processes are responsible for sampling of each replica, while the remaining 12 are set asleep and only act as placeholders. During the calculation, each replica spawns VASP with 24 processes. Since the 24 cores of 1 node are occupied by the initial processes, VASP processes for each replica are placed in separate nodes. If the program is started with 12 processes, then half of the 24 VASP processes with be placed next to the 12 initial processes in the first node, and the other half will be placed in the adjacent node. This is more inefficient because internode communication which is slower than intranode communication.
