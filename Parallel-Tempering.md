@@ -13,7 +13,12 @@ This example can be found in examples/dft_latgas_spinel/spinel_catmix.py. It may
 ```
 $ mpijob -spawn -np 24 python3 spinel_catmix.py 12 24
 ```
-where the -spawn option is necessary in some MPI implementations to allow for the use of MPI process spawning functionality which is used in this example.
+where the -spawn option is necessary in some MPI implementations to allow for the use of MPI process spawning functionality which is used in this example. 
 
+This is explained as follows.
 
- It is recommended to start up the program with the number of processes equaling integer multiples of the number of cores per node. The number of replicas have to be the same or smaller than the number of initial processes.  For example, System B at ISSP has 24 cores per node, so when running with 12 replicas, it is recommended to start up with 24 processes (-np 24). In the above example, 12 processes out of the 24 initial processes are responsible for sampling of each replica, while the remaining 12 are set asleep and only act as placeholders. During the calculation, each replica spawns VASP with 24 processes. Since the 24 cores of 1 node are occupied by the initial processes, VASP processes for each replica are placed in separate nodes. If the program is started with 12 processes, then half of the 24 VASP processes with be placed next to the 12 initial processes in the first node, and the other half will be placed in the adjacent node. This is more inefficient because internode communication which is slower than intranode communication.
+It is recommended to set the number of processes (-np N) to integer multiples of the number of cores per node. 
+The number of replicas have to be the same or smaller than the number of initial processes.  For example, System B at ISSP has 24 cores per node, so when running with 12 replicas, it is recommended to start up with 24 processes (-np 24) if running with the default process placement option (#QSUB -place pack). 
+This is explained as follows.
+In the above example, 24 MPI processes are started up first. The 24 processes all reside on one node. 12 of them work as "samplers" for each of the 12 replicas. The remaining 12 processes are set asleep and act as placeholders. Each of the samplers spawns VASP with 24 MPI processes. Thanks to the placeholders, VASP processes for each replica are placed in their own nodes. If there are no placeholders, then half of the 24 VASP processes with be placed next to the 12 initial processes in the first node, and the other half will be placed in the adjacent node. This is more inefficient because internode communication which is slower than intranode communication.
+
