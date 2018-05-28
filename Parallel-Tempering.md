@@ -13,7 +13,7 @@ This example can be found in examples/dft_latgas_spinel/spinel_catmix.py. It may
 ```
 $ mpijob -spawn -np 24 python3 spinel_catmix.py 12 24
 ```
-where the -spawn option is necessary in some MPI implementations to allow for the use of MPI process spawning functionality which is used in this example. This starts up 24 MPI processes, half of which is assigned to sampler processes that are responsible for each replica. The remaining half does nothing (more on this below). Each sampler process spawns 24 processes respectively to perform parallel VASP runs at each Monte Carlo step.
+where the -spawn option is necessary in some MPI implementations to allow for the use of MPI process spawning functionality which is used in this example. This starts up 24 MPI processes, half of which is assigned to sampler processes that are responsible for each replica. The remaining half does nothing (more on this below). Each sampler process spawns 24 processes respectively to perform parallel VASP runs at each Monte Carlo step. This example requires a slightly modified VASP binary. Please ask Shusuke Kasamatsu for details.
 
 ### Process placement
 ![Placement with placeholders](proc_place1.png)
