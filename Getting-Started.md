@@ -17,6 +17,9 @@ $ git clone https://github.com/skasamatsu/py_mc.git
 $ export PYTHONPATH=$PWD/py_mc/py_mc:$PYTHONPATH
 ```
 
+## Updating
+$ git pull origin master
+
 ## Getting started with Metropolis Monte Carlo Simulation of the 2D Ising model
 ### Running the example
 An example for the 10 by 10 2D Ising model can be found at examples/ising2D.py. It can be run as
