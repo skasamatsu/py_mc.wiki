@@ -1,3 +1,3 @@
-* [[Getting Started]]
-* [[Setting up your calculation]]
-* [[Parallel Tempering]]
+1. [[Getting Started]]
+1. [[Setting up your calculation]]
+1. [[Parallel Tempering]]
