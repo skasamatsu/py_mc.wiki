@@ -14,7 +14,7 @@ __Under construction!!!__
 ## Installation
 ```
 $ git clone https://github.com/skasamatsu/py_mc.git
-$ export PYTHONPATH=$PWD/py_mc/:$PYTHONPATH
+$ export PYTHONPATH=$PWD/py_mc:$PYTHONPATH
 ```
 
 ## Updating
